@@ -454,6 +454,58 @@
       font-weight: 600;
     }
 
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 4, 12, 0.93);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+    }
+    .screen-overlay.hidden { display: none; }
+    .help-card {
+      width: min(100%, 430px);
+      max-height: 92%;
+      overflow: auto;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #20203b, #111120);
+      box-shadow: var(--shadow-dark), 0 0 30px rgba(102,221,136,.18);
+      color: var(--text);
+      text-align: left;
+    }
+    .help-card h2 { color: var(--primary); margin-bottom: 8px; text-align: center; }
+    .help-card p { color: #bbb; font-size: 13px; line-height: 1.45; margin: 8px 0; }
+    .help-card ul { color: #ccc; font-size: 12px; line-height: 1.55; padding-left: 20px; margin: 10px 0 14px; }
+    .difficulty-row { display:flex; gap:8px; align-items:center; justify-content:center; margin:14px 0; color:#bbb; font-size:12px; }
+    .difficulty-row select { background:#111120; color:#eee; border:1px solid var(--border); border-radius:10px; padding:8px; }
+    .primary-btn, .secondary-btn { border:0; border-radius:28px; padding:11px 20px; font:700 14px Inter,sans-serif; cursor:pointer; }
+    .primary-btn { background:linear-gradient(135deg,#66dd88,#88ffaa); color:#122016; box-shadow:0 5px 0 #2a8a44; }
+    .secondary-btn { background:#292947; color:#eee; border:1px solid var(--border); }
+    .help-card .primary-btn { display:block; margin:12px auto 0; }
+    .tower-panel {
+      position:absolute; z-index:12; left:10px; right:10px; bottom:10px;
+      display:none; padding:10px 12px; border:1px solid var(--border); border-radius:16px;
+      background:rgba(12,12,25,.94); backdrop-filter:blur(8px); color:#eee;
+      box-shadow:0 8px 30px rgba(0,0,0,.5);
+    }
+    .tower-panel.show { display:block; }
+    .tower-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .tower-panel-title { color:var(--primary); font-weight:800; }
+    .tower-panel-stats { display:flex; flex-wrap:wrap; gap:5px; margin:7px 0; font-size:10px; color:#bbb; }
+    .tower-panel-stats span { padding:4px 7px; background:rgba(255,255,255,.06); border-radius:8px; }
+    .tower-panel-actions { display:flex; gap:6px; }
+    .tower-panel-actions button { flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:#26264a; color:#eee; font-weight:700; cursor:pointer; }
+    .tower-panel-actions .upgrade-action { background:#1d5d32; border-color:#66dd88; }
+    .toast { position:absolute; z-index:30; top:10px; left:50%; transform:translate(-50%,-15px); opacity:0; pointer-events:none; transition:.2s; background:#19192b; border:1px solid var(--border); border-radius:20px; padding:8px 14px; color:#fff; font-size:12px; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .wave-banner { position:absolute; z-index:11; top:12px; left:50%; transform:translateX(-50%); padding:6px 14px; border-radius:20px; background:rgba(102,221,136,.18); border:1px solid rgba(102,221,136,.5); color:#caffd5; font-weight:800; font-size:12px; opacity:0; transition:.25s; pointer-events:none; }
+    .wave-banner.show { opacity:1; }
     @media (max-width: 520px) {
       .game-wrapper {
         padding: 6px;
@@ -523,7 +575,7 @@
         <div class="stat-pill"><span class="stat-icon">💰</span><span class="stat-val" id="moneyDisplay">150</span></div>
         <div class="stat-pill"><span class="stat-icon">🧑‍🦱</span><span class="stat-val" id="escapedDisplay">0/10</span></div>
         <div class="stat-pill"><span class="stat-icon">☠️</span><span class="stat-val" id="killsDisplay">0</span></div>
-        <div class="wave-pill" id="waveBadge"><span id="waveIcon">🟢</span><span id="waveLabel">Ruhig</span></div>
+        <div class="wave-pill" id="waveBadge"><span id="waveIcon">🟢</span><span id="waveLabel">Ruhig</span><span>· Welle <b id="waveDisplay">1</b></span></div>
       </div>
       <div class="countdown-pill" id="countdownPill">
         <span class="countdown-icon">⏳</span>
@@ -534,6 +586,22 @@
     <div class="canvas-container" id="canvasContainer">
       <canvas id="gameCanvas" width="600" height="600"></canvas>
       <div class="zoom-indicator" id="zoomIndicator">116%</div>
+      <div class="wave-banner" id="waveBanner">Welle 1</div>
+      <div class="toast" id="toast"></div>
+      <div class="tower-panel" id="towerPanel">
+        <div class="tower-panel-head"><div class="tower-panel-title" id="towerPanelTitle">Gebäude</div><button class="secondary-btn" id="towerCloseBtn">Schließen</button></div>
+        <div class="tower-panel-stats" id="towerPanelStats"></div>
+        <div class="tower-panel-actions"><button class="upgrade-action" id="upgradeBtn">Aufwerten</button><button id="sellBtn">Verkaufen</button></div>
+      </div>
+      <div class="screen-overlay" id="startOverlay">
+        <div class="help-card">
+          <h2>🔒 KNAST TD</h2>
+          <p>Verhindere den Ausbruch. Baue Verteidigungen, verbessere deine Türme und halte mindestens zehn Häftlinge auf.</p>
+          <ul><li>Werkzeug wählen, dann auf ein freies Feld tippen.</li><li>Gebäude antippen, um Werte, Aufwertung und Verkauf zu sehen.</li><li>Häftlinge greifen Gebäude an und entkommen über den Spielfeldrand.</li><li>Alle fünf Wellen erscheint ein Boss.</li></ul>
+          <div class="difficulty-row"><label for="difficultySelect">Schwierigkeit</label><select id="difficultySelect"><option value="easy">Entspannt</option><option value="normal" selected>Normal</option><option value="hard">Brutal</option></select></div>
+          <button class="primary-btn" id="startBtn">▶️ SPIEL STARTEN</button>
+        </div>
+      </div>
       <div class="overlay" id="pauseOverlay">
         <div class="pause-title">⏸️ PAUSE</div>
         <div style="font-size:14px;margin-top:8px;color:#aaa;">Tippe auf ▶️ zum Weitermachen</div>
@@ -599,6 +667,18 @@
       const muteBtn = document.getElementById('muteBtn');
       const pauseBtn = document.getElementById('pauseBtn');
       const pauseOverlay = document.getElementById('pauseOverlay');
+      const startOverlay = document.getElementById('startOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const difficultySelect = document.getElementById('difficultySelect');
+      const waveDisplay = document.getElementById('waveDisplay');
+      const waveBanner = document.getElementById('waveBanner');
+      const towerPanel = document.getElementById('towerPanel');
+      const towerPanelTitle = document.getElementById('towerPanelTitle');
+      const towerPanelStats = document.getElementById('towerPanelStats');
+      const upgradeBtn = document.getElementById('upgradeBtn');
+      const sellBtn = document.getElementById('sellBtn');
+      const towerCloseBtn = document.getElementById('towerCloseBtn');
+      const toast = document.getElementById('toast');
 
       // --- Konstanten ---
       const W = 600,
@@ -608,6 +688,7 @@
         CELL = W / COLS;
       const PASSIVE_SPAWN_INTERVAL = 20;
       const MAX_ESCAPED = 10;
+      const difficultySettings = { easy: { spawn: 24, speed: 0.88, money: 180 }, normal: { spawn: 20, speed: 1, money: 150 }, hard: { spawn: 16, speed: 1.14, money: 125 } };
       const FIXED_STEP = 1 / 60;
       const BOSS_INTERVAL = 5; // alle 5 Wellen erscheint ein Boss
 
@@ -617,6 +698,10 @@
         cloudData = [];
       let flowField = [];
       let money, score, escaped, kills, lives, gameOver, paused, muted = false;
+      let started = false;
+      let difficulty = 'normal';
+      let selectedBuilding = null;
+      let toastTimer = 0;
       let towerShots, buildCount, totalShots, hits, crits, spawnedCount;
       let selectedTool = null; // initial kein Turm ausgewählt
       let cameraShake = 0;
@@ -809,6 +894,56 @@
         }
       }
 
+      function showToast(message, color = '#ffffff') {
+        toast.textContent = message;
+        toast.style.color = color;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1700);
+      }
+
+      function showWaveBanner(message) {
+        waveBanner.textContent = message;
+        waveBanner.classList.add('show');
+        setTimeout(() => waveBanner.classList.remove('show'), 1800);
+      }
+
+      function closeTowerPanel() {
+        selectedBuilding = null;
+        towerPanel.classList.remove('show');
+      }
+
+      function showTowerInfo(building) {
+        if (!building || building.type === 'spawner') { closeTowerPanel(); return; }
+        selectedBuilding = building;
+        const label = building.type === 'wall' ? 'Mauer' : (towerTypes[building.type]?.label || building.type);
+        towerPanelTitle.textContent = `${towerTypes[building.type]?.symbol || '⬛'} ${label} · Stufe ${building.level || 1}`;
+        const stats = building.type === 'wall' ? [`HP ${Math.round(building.hp)}`, 'Blockiert Wege'] : [`Schaden ${building.damage.toFixed(1)}`, `Reichweite ${building.range.toFixed(1)}`, `Angriff ${Math.max(0.1, building.maxCooldown / 60).toFixed(1)}s`, `HP ${Math.round(building.hp)}`];
+        towerPanelStats.innerHTML = stats.map(x => `<span>${x}</span>`).join('');
+        const canUpgrade = towerTypes[building.type] && building.level < 3;
+        upgradeBtn.disabled = !canUpgrade;
+        upgradeBtn.textContent = canUpgrade ? `Aufwerten · ${building.level === 1 ? 30 : 50}💰` : 'Maximale Stufe';
+        sellBtn.disabled = building.type === 'wall';
+        sellBtn.textContent = building.type === 'wall' ? 'Mauer nicht verkaufbar' : `Verkaufen · ${Math.floor((costs[building.type] || 0) * 0.6)}💰`;
+        towerPanel.classList.add('show');
+      }
+
+      function sellBuilding(building) {
+        if (!building || building.type === 'wall' || building.type === 'spawner') return;
+        const refund = Math.floor((costs[building.type] || 0) * 0.6);
+        const idx = buildings.indexOf(building);
+        if (idx < 0) return;
+        grid[building.row][building.col] = 0;
+        buildings.splice(idx, 1);
+        money += refund;
+        buildCount--;
+        computeFlowField();
+        createParticles(building.col, building.row, 'rgb(255,220,100)', 10);
+        showToast(`Verkauft: +${refund}💰`, '#66dd88');
+        closeTowerPanel();
+        updateUI();
+      }
+
       function updateUI() {
         moneySpan.textContent = Math.floor(money);
         escapedSpan.textContent = `${escaped}/${MAX_ESCAPED}`;
@@ -821,6 +956,7 @@
         const tier = threatTier();
         waveIcon.textContent = tierMeta[tier].icon;
         waveLabel.textContent = tierMeta[tier].label;
+        waveDisplay.textContent = Math.max(1, Math.ceil(Math.max(1, spawnedCount) / 5));
         const cooldownSec = Math.max(0, Math.ceil(passiveSpawnTimer));
         countdownTimer.textContent = `${cooldownSec}s`;
         countdownText.textContent = 'nächster in';
@@ -980,7 +1116,7 @@
           buildCount++;
         }
 
-        money = 150;
+        money = difficultySettings[difficulty].money;
         score = 0;
         escaped = 0;
         kills = 0;
@@ -1003,6 +1139,10 @@
         hoverCol = -1;
         waveCount = 0;
         bossSpawned = false;
+        started = false;
+        paused = false;
+        selectedBuilding = null;
+        closeTowerPanel();
         gameOverOverlay.classList.remove('show');
         pauseOverlay.classList.remove('show');
         computeFlowField();
@@ -1013,9 +1153,9 @@
       // --- Gebäudeplatzierung ---
       function placeBuilding(row, col, type, free = false, recompute = true) {
         if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return false;
-        if (grid[row][col] !== 0) return false;
+        if (grid[row][col] !== 0) { showToast('Hier kann nicht gebaut werden', '#ff9999'); return false; }
         const cost = free ? 0 : (costs[type] || 0);
-        if (!free && money < cost) return false;
+        if (!free && money < cost) { showToast('Nicht genug Geld', '#ff9999'); return false; }
         let b = {
           row,
           col,
@@ -1058,8 +1198,6 @@
         buildings.push(b);
         if (!free) {
           money -= cost;
-          totalShots++;
-          hits++;
         }
         buildCount++;
         createParticles(col, row, 'rgb(102,221,136)', 6);
@@ -1097,9 +1235,9 @@
         const idx = buildings.findIndex(b => b.row === row && b.col === col);
         if (idx === -1) return false;
         const b = buildings[idx];
-        if (!towerTypes[b.type] || b.level >= 3) return false;
+        if (!towerTypes[b.type] || b.level >= 3) { showToast('Bereits maximale Stufe', '#ffcc66'); return false; }
         const cost = b.level === 1 ? 30 : 50;
-        if (money < cost) return false;
+        if (money < cost) { showToast('Nicht genug Geld für die Aufwertung', '#ff9999'); return false; }
         b.level++;
         b.damage *= 1.5;
         b.range += 1;
@@ -1109,7 +1247,9 @@
         money -= cost;
         createParticles(col, row, 'rgb(255,220,100)', 14);
         sfxCoin();
+        showToast('Turm aufgewertet!', '#ffee55');
         updateUI();
+        if (selectedBuilding === b) showTowerInfo(b);
         return true;
       }
 
@@ -1135,8 +1275,8 @@
                 col: nc,
                 hp: arch.hp,
                 maxHp: arch.hp,
-                speed: arch.speed,
-                baseSpeed: arch.speed,
+                speed: arch.speed * difficultySettings[difficulty].speed,
+                baseSpeed: arch.speed * difficultySettings[difficulty].speed,
                 type: archKey,
                 symbol: arch.symbol,
                 scale: arch.scale,
@@ -1375,19 +1515,21 @@
       }
 
       function updatePassiveSpawns(dt) {
-        if (gameOver) return;
+        if (gameOver || !started) return;
         passiveSpawnTimer -= dt;
         if (passiveSpawnTimer <= 0 && inmates.length < 22) {
-          passiveSpawnTimer += PASSIVE_SPAWN_INTERVAL;
+          passiveSpawnTimer += difficultySettings[difficulty].spawn;
           // Boss-Wellen: alle BOSS_INTERVAL Wellen einen Boss spawnen
           waveCount++;
           if (waveCount % BOSS_INTERVAL === 0 && !bossSpawned) {
             spawnInmate(true);
             bossSpawned = true;
             createFloatingText(COLS / 2, ROWS / 2 - 1, '👹 BOSS!', '#ff8800', true);
+            showWaveBanner(`👹 Boss-Welle ${waveCount}`);
           } else {
             spawnInmate(false);
             bossSpawned = false;
+            if (waveCount === 1 || waveCount % 5 === 1) showWaveBanner(`Welle ${Math.ceil(waveCount / 5)}`);
           }
         }
         if (passiveSpawnTimer < 0) passiveSpawnTimer = 0;
@@ -1395,6 +1537,7 @@
 
       function showGameOver() {
         gameOver = true;
+        started = false;
         if (score > highscore) { highscore = score; try { localStorage.setItem('knastTD_highscore', highscore); } catch (
           e) {} }
         document.getElementById('finalScore').textContent = score;
@@ -1806,13 +1949,12 @@
           return;
         }
 
-        // Wenn kein Turm ausgewählt ist: Gebäude anklicken für Highlight (nur Wache)
+        // Ohne Werkzeug öffnet ein Gebäudeklick die Info- und Aufwertungsansicht.
         const clickedBuilding = buildings.find(b => b.row === row && b.col === col);
-        if (clickedBuilding && clickedBuilding.type === 'guard') {
-          highlightedGuard = clickedBuilding;
-          highlightTimer = HIGHLIGHT_DURATION;
-        }
-        // Ansonsten passiert nichts – Auswahl bleibt aus
+        if (clickedBuilding) {
+          if (clickedBuilding.type === 'guard') { highlightedGuard = clickedBuilding; highlightTimer = HIGHLIGHT_DURATION; }
+          showTowerInfo(clickedBuilding);
+        } else closeTowerPanel();
       }
 
       canvas.addEventListener('click', handleCanvasClick);
@@ -1822,11 +1964,7 @@
       }, { passive: false });
 
       canvas.addEventListener('dblclick', function(e) {
-        initAudio();
-        if (gameOver || paused) return;
-        const { row, col } = pixelToCell(e.clientX, e.clientY);
-        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return;
-        upgradeTower(row, col);
+        e.preventDefault();
       });
 
       canvas.addEventListener('contextmenu', function(e) {
@@ -1858,6 +1996,7 @@
         const delta = e.deltaY > 0 ? -0.05 : 0.05;
         let newZoom = clamp(zoomLevel + delta, 0.4, 3.0);
         zoomLevel = newZoom;
+        try { localStorage.setItem('knastTD_zoom', zoomLevel); } catch (e) {}
         updateUI();
       }, { passive: false });
 
@@ -1886,6 +2025,7 @@
             const delta = newDist / initialPinchDist;
             let newZoom = clamp(initialZoom * delta, 0.4, 3.0);
             zoomLevel = newZoom;
+            try { localStorage.setItem('knastTD_zoom', zoomLevel); } catch (e) {}
             updateUI();
           }
         }
@@ -1933,27 +2073,54 @@
       restartBtn.addEventListener('click', function() {
         initAudio();
         initGrid();
-        // Zoom auf 116% zurücksetzen
         zoomLevel = 1.16;
+        startOverlay.classList.remove('hidden');
         updateUI();
       });
 
       muteBtn.addEventListener('click', function() {
         muted = !muted;
+        try { localStorage.setItem('knastTD_muted', muted ? '1' : '0'); } catch (e) {}
         muteBtn.textContent = muted ? '🔇' : '🔊';
         muteBtn.classList.toggle('active', muted);
       });
 
       pauseBtn.addEventListener('click', function() {
-        if (gameOver) return;
+        if (gameOver || !started) return;
         paused = !paused;
         pauseBtn.textContent = paused ? '▶️' : '⏸️';
         pauseOverlay.classList.toggle('show', paused);
       });
 
+      startBtn.addEventListener('click', function() {
+        difficulty = difficultySelect.value;
+        started = true;
+        paused = false;
+        startOverlay.classList.add('hidden');
+        lastTime = performance.now();
+        initAudio();
+        showToast(`Schwierigkeit: ${difficulty === 'easy' ? 'Entspannt' : difficulty === 'hard' ? 'Brutal' : 'Normal'}`, '#66dd88');
+      });
+
+      upgradeBtn.addEventListener('click', function() {
+        if (selectedBuilding) upgradeTower(selectedBuilding.row, selectedBuilding.col);
+      });
+      sellBtn.addEventListener('click', function() { sellBuilding(selectedBuilding); });
+      towerCloseBtn.addEventListener('click', closeTowerPanel);
+
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden && started && !gameOver) { paused = true; pauseBtn.textContent = '▶️'; pauseOverlay.classList.add('show'); }
+      });
+
       // --- Highscore laden ---
       highscore = 0;
-      try { const hs = localStorage.getItem('knastTD_highscore'); if (hs) highscore = parseInt(hs) || 0; } catch (e) {}
+      try {
+        const hs = localStorage.getItem('knastTD_highscore'); if (hs) highscore = parseInt(hs) || 0;
+        muted = localStorage.getItem('knastTD_muted') === '1';
+        const savedZoom = parseFloat(localStorage.getItem('knastTD_zoom')); if (savedZoom) zoomLevel = clamp(savedZoom, 0.4, 3);
+      } catch (e) {}
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.classList.toggle('active', muted);
 
       // --- Spielstart ---
       initGrid();
@@ -1966,7 +2133,7 @@
         if (!lastTime) lastTime = timestamp;
         dt = Math.min((timestamp - lastTime) / 1000, 0.1);
         lastTime = timestamp;
-        if (!gameOver && !paused) {
+        if (started && !gameOver && !paused) {
           accumulator += dt;
           let updates = 0;
           while (accumulator >= FIXED_STEP && updates < 5) {

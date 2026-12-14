@@ -33,6 +33,10 @@ Die komplette Spiellogik befindet sich bewusst in `index.html`, damit Änderunge
 
 Nach jeder Änderung sollte das Spiel im Browser geöffnet und auf Desktop und Mobilgerät getestet werden.
 
+## Neue Spielsysteme
+
+Die aktuelle Version enthält einen Startbildschirm mit drei Schwierigkeitsgraden, sichtbare Wellen- und Boss-Ankündigungen, Turm-Info mit Aufwertung und Verkauf, verbesserte Touch-Bedienung, Verkaufsrückerstattung, verständliche Fehlermeldungen, automatische Pause beim Verlassen des Tabs sowie gespeicherte Highscore-, Ton- und Zoom-Einstellungen. Die Genauigkeitsstatistik zählt nur noch tatsächliche Turmschüsse.
+
 ## Projektstatus
 
-Version 1.0 – aus einem bereitgestellten HTML-Spielcode übernommen und für die gemeinsame Weiterbearbeitung als eigenes GitHub-Repository vorbereitet.
+Version 2.0 – umfangreich überarbeitete, weiterhin frameworkfreie Ein-Datei-Version für die gemeinsame Weiterbearbeitung durch Menschen und KIs.
